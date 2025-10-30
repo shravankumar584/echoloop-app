@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  loops     Loop[]
+  remixes   Remix[]
+}
+
+model Loop {
+  id          String   @id @default(cuid())
+  title       String?
+  audioUrl    String
+  creatorId   String
+  remixes     Remix[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  creator     User     @relation(fields: [creatorId], references: [id])
+}
+
+model Remix {
+  id        String   @id @default(cuid())
+  loopId    String
+  audioUrl  String
+  userId    String
+  createdAt DateTime @default(now())
+  loop      Loop     @relation(fields: [loopId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
